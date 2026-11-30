@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дашборд — Список задач</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="Dashboard.css">
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- Сайдбар -->
+        <aside class="sidebar">
+            <div>
+                <button class="profile-trigger" id="profileBtn">
+                    <div class="avatar-circle" id="avatarInitial">U</div>
+                    <div class="profile-info">
+                        <div class="profile-title" id="profileName">Пользователь</div>
+                        <div class="profile-subtitle">Личный профиль</div>
+                    </div>
+                </button>
+
+                <div class="sidebar-divider"></div>
+
+                <nav class="sidebar-nav" id="navFilters">
+                    <button class="sidebar-nav-item active" data-filter="all">
+                        <span class="nav-item-left">Все задачи</span>
+                        <span class="nav-badge" id="badgeTotal">0</span>
+                    </button>
+                    <button class="sidebar-nav-item" data-filter="active">
+                        <span class="nav-item-left">В работе</span>
+                        <span class="nav-badge" id="badgeActive">0</span>
+                    </button>
+                    <button class="sidebar-nav-item" data-filter="done">
+                        <span class="nav-item-left">Выполненные</span>
+                        <span class="nav-badge" id="badgeDone">0</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="theme-switcher">
+                    <button class="theme-btn active" id="themeLight" title="Светлая тема">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    </button>
+                    <button class="theme-btn" id="themeDark" title="Темная тема">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    </button>
+                </div>
+                <button class="btn-link" id="logoutBtn">Выйти</button>
+            </div>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="main-area">
+            <div class="content-container">
+                <header class="workspace-header">
+                    <div class="title-group">
+                        <h1 class="page-title" id="pageTitle">Все задачи</h1>
+                        <span class="tasks-counter-pill" id="taskCount">0 задач</span>
+                    </div>
+                    <div class="header-controls">
+                        <button class="btn btn-primary" id="openTaskModalBtn">+ Новая задача</button>
+                    </div>
+                </header>
+
+                <!-- Фильтры по срокам -->
+                <div class="date-filters" id="dateFilters" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;">
+                    <button type="button" class="btn btn-secondary active" data-date-filter="Все">Все сроки</button>
+                    <button type="button" class="btn btn-secondary" data-date-filter="На сегодня">На сегодня</button>
+                    <button type="button" class="btn btn-secondary" data-date-filter="Завтра">Завтра</button>
+                    <button type="button" class="btn btn-secondary" data-date-filter="На неделе">На неделе</button>
+                    <button type="button" class="btn btn-secondary" data-date-filter="Просроченные">Просроченные</button>
+                </div>
+
+                <div class="tasks-grid" id="taskList"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- МОДАЛКА ЗАДАЧИ -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="taskModalTitle">Новая задача</h2>
+                <button class="close-btn" id="closeTaskModalBtn">&times;</button>
+            </div>
+            <form id="taskForm" class="modal-form">
+                <input type="hidden" id="editTaskId">
+                <div class="form-group">
+                    <label>Название</label>
+                    <input type="text" id="taskTitle" class="modal-input" required>
+                </div>
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea id="taskDesc" class="modal-input" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Дедлайн</label>
+                    <input type="date" id="taskDeadline" class="modal-input">
+                </div>
+
+                <div class="form-group">
+                    <label>Подзадачи</label>
+                    <div id="subtasksContainer" class="subtasks-list"></div>
+                    <button type="button" class="btn-text" id="addSubtaskBtn">+ Добавить подзадачу</button>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelTaskBtn">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА ПРОФИЛЯ -->
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Профиль</h2>
+                <button class="close-btn" id="closeProfileModalBtn">&times;</button>
+            </div>
+            <div class="profile-info-large">
+                <div class="avatar-circle lg" id="profileAvatarLarge">U</div>
+                <div class="profile-login" id="profileLoginLarge">username</div>
+            </div>
+
+            <div class="profile-actions">
+                <button class="btn btn-secondary" id="showChangeLoginBtn">Изменить логин</button>
+                <button class="btn btn-secondary" id="showChangePwdBtn">Сменить пароль</button>
+                <button class="btn btn-secondary" id="showSwitchAccBtn">Сменить аккаунт</button>
+                <button class="btn btn-secondary danger-text" id="deleteAccBtn">Удалить аккаунт</button>
+            </div>
+
+            <!-- Форма смены логина -->
+            <div id="changeLoginSection" class="hidden mt-4">
+                <div class="form-group">
+                    <input type="text" id="newLoginInput" class="modal-input" placeholder="Новый логин">
+                </div>
+                <div id="loginError" class="error-text" style="text-align: left;"></div>
+                <button class="btn btn-primary w-full" id="saveLoginBtn">Сохранить логин</button>
+            </div>
+
+            <!-- Форма смены пароля -->
+            <div id="changePwdSection" class="hidden mt-4">
+                <div class="form-group">
+                    <input type="password" id="oldPwd" class="modal-input" placeholder="Старый пароль">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="newPwd" class="modal-input" placeholder="Новый пароль">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="confirmPwd" class="modal-input" placeholder="Повторите пароль">
+                </div>
+                <div id="pwdError" class="error-text" style="text-align: left;"></div>
+                <button class="btn btn-primary w-full" id="savePwdBtn">Сохранить пароль</button>
+            </div>
+
+            <!-- Смена аккаунта -->
+            <div id="switchAccSection" class="hidden mt-4">
+                <div id="accountsList" class="accounts-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Инициализация ---
+        let currentUser = sessionStorage.getItem('currentUser');
+        if (!currentUser) {
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('profileName').textContent = currentUser;
+            document.getElementById('avatarInitial').textContent = currentUser.charAt(0).toUpperCase();
+            document.getElementById('profileLoginLarge').textContent = currentUser;
+            document.getElementById('profileAvatarLarge').textContent = currentUser.charAt(0).toUpperCase();
+        }
+
+        // --- Тема ---
+        const htmlEl = document.documentElement;
+        document.getElementById('themeLight').addEventListener('click', () => {
+            htmlEl.removeAttribute('data-theme');
+            document.getElementById('themeLight').classList.add('active');
+            document.getElementById('themeDark').classList.remove('active');
+        });
+        document.getElementById('themeDark').addEventListener('click', () => {
+            htmlEl.setAttribute('data-theme', 'dark');
+            document.getElementById('themeDark').classList.add('active');
+            document.getElementById('themeLight').classList.remove('active');
+        });
+
+        // --- Данные и фильтры ---
+        let currentStatusFilter = 'Все';
+        let currentDateFilter = 'Все';
+        let allTasks = [];
+
+        function mapSidebarFilterToStatus(filterKey) {
+            if (filterKey === 'active') return 'В работе';
+            if (filterKey === 'done') return 'Выполнено';
+            return 'Все';
+        }
+
+        function getCurrentHeadingTitle() {
+            const statusLabel =
+                currentStatusFilter === 'Все'
+                    ? 'Все задачи'
+                    : currentStatusFilter === 'В работе'
+                        ? 'В работе'
+                        : 'Выполненные';
+            return currentDateFilter === 'Все' ? statusLabel : `${statusLabel} · ${currentDateFilter}`;
+        }
+        function formatTasksCount(count) {
+             const mod100 = Math.abs(count) % 100;
+             const mod10 = mod100 % 10;
+         let word = 'задач';
+    if (mod100 < 11 || mod100 > 19) {
+        if (mod10 === 1) word = 'задача';
+        else if (mod10 >= 2 && mod10 <= 4) word = 'задачи';
+    }
+    return `${count} ${word}`;
+}
+        async function loadData() {
+            if (!window.pywebview || !window.pywebview.api) return;
+            const stats = await window.pywebview.api.get_stats();
+            document.getElementById('badgeTotal').textContent = stats.total;
+            document.getElementById('badgeActive').textContent = stats.active;
+            document.getElementById('badgeDone').textContent = stats.done;
+
+            allTasks = await window.pywebview.api.get_tasks(currentStatusFilter, currentDateFilter);
+            document.getElementById('pageTitle').textContent = getCurrentHeadingTitle();
+            document.getElementById('taskCount').textContent = `${allTasks.length} задач`;
+            document.getElementById('taskCount').textContent = formatTasksCount(allTasks.length);
+            renderTasks(allTasks);
+        }
+
+        document.getElementById('navFilters').addEventListener('click', (e) => {
+            const btn = e.target.closest('.sidebar-nav-item');
+            if (!btn) return;
+            document.querySelectorAll('.sidebar-nav-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentStatusFilter = mapSidebarFilterToStatus(btn.dataset.filter);
+            loadData();
+        });
+
+        document.getElementById('dateFilters').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-date-filter]');
+            if (!btn) return;
+            document.querySelectorAll('[data-date-filter]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentDateFilter = btn.dataset.dateFilter;
+            loadData();
+        });
+
+        // --- Рендер ---
+        function renderTasks(tasks) {
+            const container = document.getElementById('taskList');
+            container.innerHTML = '';
+
+            if (tasks.length === 0) {
+                container.innerHTML = '<div class="empty-state">Нет задач в этой категории.</div>';
+                return;
+            }
+
+            tasks.forEach(task => {
+                const card = document.createElement('div');
+                card.className = 'task-card';
+                const isDone = task.status === 'Выполнено';
+
+                let dateHtml = '';
+                if (task.deadline) {
+                    dateHtml = `
+                        <div class="task-date">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            ${task.deadline}
+                        </div>
+                    `;
+                }
+
+                let subtasksHtml = '';
+                if (task.subtasks && task.subtasks.length > 0) {
+                    subtasksHtml = `<div class="task-subtasks-preview">
+                        ${task.subtasks.map((st, idx) => {
+                            const isCompleted = typeof st === 'object' ? st.completed : false;
+                            const title = typeof st === 'object' ? st.title : st;
+
+                            return `<div class="subtask-preview-item ${isCompleted ? 'done' : ''}" onclick="event.stopPropagation(); toggleSubtask(${task.id}, ${idx})">
+                                <div class="checkbox-custom ${isCompleted ? 'checked' : ''}">
+                                    ${isCompleted ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                                </div>
+                                <span class="subtask-text">${title}</span>
+                            </div>`;
+                        }).join('')}
+                    </div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="task-card-header">
+                        <h3 class="task-title ${isDone ? 'completed' : ''}">${task.title}</h3>
+                        <span class="status-badge ${isDone ? 'done' : 'active'}">${task.status}</span>
+                    </div>
+                    <p class="task-desc">${task.description || 'Без описания'}</p>
+                    ${subtasksHtml}
+                    <div class="task-footer">
+                        ${dateHtml}
+                        <div class="task-actions">
+                            <button class="btn-icon" onclick="openEditTask(${task.id})">✎</button>
+                            <button class="btn-icon" onclick="toggleStatus(${task.id}, '${isDone ? 'В работе' : 'Выполнено'}')">${isDone ? '↩' : '✓'}</button>
+                            <button class="btn-icon danger" onclick="deleteTask(${task.id})">✕</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function toggleSubtask(taskId, subtaskIndex) {
+            await window.pywebview.api.toggle_subtask(taskId, subtaskIndex);
+            loadData();
+        }
+
+        async function toggleStatus(id, status) {
+            await window.pywebview.api.change_status(id, status);
+            loadData();
+        }
+
+        async function deleteTask(id) {
+            if (confirm('Удалить задачу?')) {
+                await window.pywebview.api.delete_task(id);
+                loadData();
+            }
+        }
+
+        // --- Модалка задачи ---
+        const taskModal = document.getElementById('taskModal');
+        const taskForm = document.getElementById('taskForm');
+        const subtasksContainer = document.getElementById('subtasksContainer');
+
+        document.getElementById('openTaskModalBtn').addEventListener('click', () => {
+            taskForm.reset();
+            document.getElementById('editTaskId').value = '';
+            document.getElementById('taskModalTitle').textContent = 'Новая задача';
+            subtasksContainer.innerHTML = '';
+            taskModal.classList.add('active');
+        });
+
+        document.getElementById('closeTaskModalBtn').addEventListener('click', () => taskModal.classList.remove('active'));
+        document.getElementById('cancelTaskBtn').addEventListener('click', () => taskModal.classList.remove('active'));
+
+        function addSubtaskInput(title = '') {
+            const div = document.createElement('div');
+            div.className = 'subtask-input-row';
+            div.innerHTML = `
+                <input type="text" class="modal-input subtask-input" placeholder="Название подзадачи" value="${title}">
+                <button type="button" class="btn-icon danger" onclick="this.parentElement.remove()">✕</button>
+            `;
+            subtasksContainer.appendChild(div);
+        }
+
+        document.getElementById('addSubtaskBtn').addEventListener('click', () => addSubtaskInput());
+
+        taskForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editTaskId').value;
+            const title = document.getElementById('taskTitle').value;
+            const desc = document.getElementById('taskDesc').value;
+            const deadline = document.getElementById('taskDeadline').value;
+
+            const subtaskInputs = document.querySelectorAll('.subtask-input');
+            const subtasks = Array.from(subtaskInputs).map(inp => inp.value.trim()).filter(v => v);
+
+            let res;
+            if (id) {
+                const existingTask = allTasks.find(t => t.id === parseInt(id, 10));
+                const currentStatus = existingTask ? existingTask.status : 'В работе';
+                res = await window.pywebview.api.update_task(parseInt(id, 10), title, desc, deadline, currentStatus, subtasks);
+            } else {
+                res = await window.pywebview.api.add_task(title, desc, deadline, subtasks);
+            }
+
+            if (res.status === 'error') {
+                alert(res.message);
+                return;
+            }
+
+            taskModal.classList.remove('active');
+            loadData();
+        });
+
+        async function openEditTask(id) {
+            const task = allTasks.find(t => t.id === id);
+            if (!task) return;
+
+            document.getElementById('editTaskId').value = task.id;
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskDesc').value = task.description;
+            document.getElementById('taskDeadline').value = task.deadline ? task.deadline.split('.').reverse().join('-') : '';
+            document.getElementById('taskModalTitle').textContent = 'Редактировать задачу';
+
+            subtasksContainer.innerHTML = '';
+            if (task.subtasks && task.subtasks.length > 0) {
+                task.subtasks.forEach(st => {
+                    const title = typeof st === 'object' ? st.title : st;
+                    addSubtaskInput(title);
+                });
+            }
+
+            taskModal.classList.add('active');
+        }
+
+        // --- ПРОФИЛЬ ---
+        const profileModal = document.getElementById('profileModal');
+        document.getElementById('profileBtn').addEventListener('click', () => profileModal.classList.add('active'));
+        document.getElementById('closeProfileModalBtn').addEventListener('click', () => profileModal.classList.remove('active'));
+
+        const sections = ['changeLoginSection', 'changePwdSection', 'switchAccSection'];
+        function hideAllSections() {
+            sections.forEach(s => document.getElementById(s).classList.add('hidden'));
+        }
+
+        document.getElementById('showChangeLoginBtn').addEventListener('click', () => {
+            hideAllSections();
+            document.getElementById('changeLoginSection').classList.remove('hidden');
+            document.getElementById('newLoginInput').value = currentUser;
+        });
+
+        document.getElementById('showChangePwdBtn').addEventListener('click', () => {
+            hideAllSections();
+            document.getElementById('changePwdSection').classList.remove('hidden');
+        });
+
+        document.getElementById('showSwitchAccBtn').addEventListener('click', async () => {
+            hideAllSections();
+            document.getElementById('switchAccSection').classList.remove('hidden');
+            const list = document.getElementById('accountsList');
+            list.innerHTML = '';
+            const res = await window.pywebview.api.get_users();
+            const others = res.users.filter(u => u !== currentUser);
+            if (others.length === 0) {
+                list.innerHTML = '<p style="color:var(--text-secondary);font-size:14px;">Других аккаунтов нет</p>';
+                return;
+            }
+            others.forEach(u => {
+                const btn = document.createElement('button');
+                btn.className = 'account-item';
+                btn.textContent = u;
+                btn.onclick = () => {
+                    sessionStorage.setItem('pendingLogin', u);
+                    sessionStorage.removeItem('currentUser');
+                    window.location.href = 'index.html';
+                };
+                list.appendChild(btn);
+            });
+        });
+
+        document.getElementById('saveLoginBtn').addEventListener('click', async () => {
+            const newLogin = document.getElementById('newLoginInput').value.trim();
+            const err = document.getElementById('loginError');
+            err.textContent = '';
+
+            if (!newLogin) { err.textContent = 'Введите логин'; return; }
+            if (newLogin === currentUser) { err.textContent = 'Это ваш текущий логин'; return; }
+
+            const res = await window.pywebview.api.change_username(currentUser, newLogin);
+            if (res.status === 'ok') {
+                currentUser = newLogin;
+                sessionStorage.setItem('currentUser', newLogin);
+                document.getElementById('profileName').textContent = newLogin;
+                document.getElementById('avatarInitial').textContent = newLogin.charAt(0).toUpperCase();
+                document.getElementById('profileLoginLarge').textContent = newLogin;
+                document.getElementById('profileAvatarLarge').textContent = newLogin.charAt(0).toUpperCase();
+                alert('Логин успешно изменен!');
+                profileModal.classList.remove('active');
+            } else {
+                err.textContent = res.message;
+            }
+        });
+
+        document.getElementById('savePwdBtn').addEventListener('click', async () => {
+            const oldPass = document.getElementById('oldPwd').value;
+            const newPass = document.getElementById('newPwd').value;
+            const confirm = document.getElementById('confirmPwd').value;
+            const err = document.getElementById('pwdError');
+            err.textContent = '';
+
+            if (!oldPass || !newPass || !confirm) { err.textContent = 'Заполните все поля'; return; }
+            if (newPass !== confirm) { err.textContent = 'Пароли не совпадают'; return; }
+
+            const res = await window.pywebview.api.change_password(currentUser, oldPass, newPass);
+            if (res.status === 'ok') {
+                alert('Пароль изменен!');
+                hideAllSections();
+            } else {
+                err.textContent = res.message;
+            }
+        });
+
+        document.getElementById('deleteAccBtn').addEventListener('click', async () => {
+            if (!confirm('Вы уверены, что хотите удалить аккаунт?')) return;
+            const res = await window.pywebview.api.delete_user(currentUser);
+            if (res.status === 'ok') {
+                sessionStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            sessionStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        });
+
+        window.addEventListener('pywebviewready', loadData);
+        setTimeout(loadData, 500);
+    </script>
+</body>
+</html>

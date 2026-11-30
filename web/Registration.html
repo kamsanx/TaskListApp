@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — Список задач</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-body">
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Регистрация</h1>
+                <p>Создайте новый аккаунт</p>
+            </div>
+            
+            <form id="registerForm" class="auth-form">
+                <div class="input-group">
+                    <input type="text" id="reg-username" placeholder="Придумайте логин" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <input type="password" id="reg-password" placeholder="Придумайте пароль" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="reg-confirm" placeholder="Повторите пароль" required>
+                </div>
+                <div id="error-msg" class="error-text"></div>
+                
+                <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+            </form>
+
+            <div class="auth-footer">
+                <span>Уже есть аккаунт?</span>
+                <button type="button" class="btn-link" onclick="window.location.href='index.html'">Войти</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            const errorEl = document.getElementById('error-msg');
+            errorEl.textContent = '';
+
+            if (!username || !password) {
+                errorEl.textContent = 'Заполните все поля';
+                return;
+            }
+            if (password !== confirm) {
+                errorEl.textContent = 'Пароли не совпадают';
+                return;
+            }
+            if (password.length < 4) {
+                errorEl.textContent = 'Пароль должен быть не менее 4 символов';
+                return;
+            }
+
+            if (window.pywebview && window.pywebview.api) {
+                const res = await window.pywebview.api.register(username, password);
+                if (res.status === 'ok') {
+                    alert('Регистрация успешна! Войдите в аккаунт.');
+                    window.location.href = 'index.html';
+                } else {
+                    errorEl.textContent = res.message;
+                }
+            } else {
+                errorEl.textContent = 'Ошибка: API не подключено';
+            }
+        });
+    </script>
+</body>
+</html>
